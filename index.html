@@ -210,6 +210,10 @@ body:not([data-tab=scan]) .pbm{display:none}
 body[data-tab=scan] .pbt{display:none}
 .kpi .ks{display:none}
 .kpi i{font-style:normal}
+.nav .out,.pmenu .out{color:var(--bad)}
+.nav .out .i{color:var(--bad)}
+.nav .out:hover{background:var(--bad2)}
+.pmenu .out{border-top:1px solid var(--line2);border-radius:0 0 8px 8px;margin-top:4px}
 .rtag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:var(--wn2);color:var(--wn);vertical-align:1px}
 .nx{display:inline-block;background:var(--loc);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .pi .pr{text-align:right;white-space:nowrap}
@@ -573,6 +577,7 @@ main{padding:8px 8px 16px}
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
 <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H10M15 8l4 4-4 4M19 12H9.5"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
 </svg>
 <div class="app">
@@ -582,6 +587,7 @@ main{padding:8px 8px 16px}
       <button id="t-scan" data-tab="scan" class="on"><svg class="i"><use href="#i-scan"/></svg><span>Scan<small class="km">ស្កេន</small></span></button>
       <button id="t-report" data-tab="report"><svg class="i"><use href="#i-chart"/></svg><span>Report<small class="km">របាយការណ៍</small></span></button>
       <button id="t-setup" data-tab="setup"><svg class="i"><use href="#i-set"/></svg><span>Setup<small class="km">ការកំណត់</small></span></button>
+      <button id="t-out" class="out" hidden><svg class="i"><use href="#i-out"/></svg><span>Log out<small class="km">ចាកចេញ</small></span></button>
     </nav>
     <div class="sess">
       <div><span>Branch</span><b id="sBranch"></b></div>
@@ -602,6 +608,7 @@ main{padding:8px 8px 16px}
       <button data-tab="scan"><svg class="i"><use href="#i-scan"/></svg>Scan · <span class="km">ស្កេន</span></button>
       <button data-tab="report"><svg class="i"><use href="#i-chart"/></svg>Report · <span class="km">របាយការណ៍</span></button>
       <button data-tab="setup"><svg class="i"><use href="#i-set"/></svg>Setup · <span class="km">ការកំណត់</span></button>
+      <button id="pmOut" class="out" hidden><svg class="i"><use href="#i-out"/></svg>Log out · <span class="km">ចាកចេញ</span></button>
       <p id="pmSess"></p>
     </div>
     <header class="top"><div class="topin">
@@ -693,7 +700,7 @@ main{padding:8px 8px 16px}
             </div>
           </div>
           <div class="card span2" id="acctCard" hidden>
-            <div class="card-b acct"><div><b>Counting as number <span id="acctId"></span></b><p>Counts are saved to the cloud and shared by every PDA and computer of this branch.</p></div><button class="btn" id="signOut2">Change number</button></div>
+            <div class="card-b acct"><div><b>Counting as number <span id="acctId"></span></b><p>Counts are saved to the cloud and shared by every PDA and computer of this branch.</p></div><button class="btn dang" id="signOut2"><svg class="i"><use href="#i-out"/></svg>Log out</button></div>
           </div>
           <div class="card span2 danger">
             <div class="card-b"><div><b>Start a new count</b><p>Clears all counts, recounts and wrong scans. Both files stay loaded. Export the report first.</p></div><button class="btn dang" id="newCount">Start new count</button></div>
@@ -1339,7 +1346,7 @@ function showTab(t) {
   $('#pTitle').textContent = TITLES[t][0]; $('#pSub').textContent = TITLES[t][1];
   renderAll(); window.scrollTo(0, 0); focusScan();
 }
-$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab) });
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.tab) showTab(b.dataset.tab) });
 $('#goSetup').addEventListener('click', () => showTab('setup'));
 
 const rec0 = it => S.counts[it.bc] ? S.counts[it.bc].rounds : [];
@@ -1378,7 +1385,18 @@ $('#pmC').addEventListener('click', () => setMode('count'));
 $('#pmR').addEventListener('click', () => setMode('recount'));
 $('#pbBack').addEventListener('click', () => showTab('scan'));
 $('#pbMenu').addEventListener('click', e => { e.stopPropagation(); $('#pmenu').hidden = !$('#pmenu').hidden; renderPbar() });
-$('#pmenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab) });
+$('#pmenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.tab) showTab(b.dataset.tab) });
+async function logOut() {
+  $('#pmenu').hidden = true;
+  const v = await ask('Log out number ' + uid() + '?', 'Counts are already saved. The next person types their own number. · ចាកចេញ', [{v: 1, label: 'Log out · ចាកចេញ', cls: 'x'}, {v: null, label: 'Cancel'}]);
+  if (!v) return;
+  try { sessionStorage.removeItem('ccCounter') } catch (e) {}
+  S.settings.counter = ''; save();
+  showTab('scan');
+  $('#login').hidden = false; setTimeout(() => $('#lgId').focus(), 50);
+}
+$('#t-out').addEventListener('click', logOut);
+$('#pmOut').addEventListener('click', logOut);
 document.addEventListener('click', e => { if (!$('#pmenu').hidden && !e.target.closest('#pmenu,#pbMenu')) $('#pmenu').hidden = true });
 function renderHead() {
   renderPbar();
@@ -1705,7 +1723,9 @@ function attach() {
     try { await syncList('count', d.countMeta || null); await syncList('all', d.allMeta || null) } catch (e) { cloudErr(e) }
     rebuild(); save(); renderAll();
   }, cloudErr));
+  let first = true;
   unsubs.push(ref.collection('counts').onSnapshot(qs => {
+    if (first) { first = false; const fresh = {}; qs.docs.forEach(d => { const x = d.data(); fresh[x.bc || d.id] = {rounds: x.rounds || []} }); S.counts = fresh; save(); renderAll(); return }
     qs.docChanges().forEach(c => { const d = c.doc.data(), bc = d.bc || c.doc.id; if (c.type === 'removed') delete S.counts[bc]; else S.counts[bc] = {rounds: d.rounds || []} });
     save(); renderAll();
   }, cloudErr));
@@ -1719,7 +1739,7 @@ async function cloudStart() {
   const go = () => {
     if (!user || !uid()) return;
     $('#login').hidden = true; S.settings.counter = uid(); save();
-    if (!attached) { attached = true; S.counts = {}; attach() }
+    if (!attached) { attached = true; attach() }
     renderAll(); focusScan();
   };
   firebase.auth().onAuthStateChanged(u => {
@@ -1735,7 +1755,8 @@ async function cloudStart() {
     $('#lgId').value = ''; $('#lgErr').textContent = user ? '' : 'Connecting…';
     go();
   });
-  $('#signOut2').addEventListener('click', () => { try { sessionStorage.removeItem('ccCounter') } catch (e) {} $('#login').hidden = false; setTimeout(() => $('#lgId').focus(), 50) });
+  $('#signOut2').addEventListener('click', logOut);
+  $('#t-out').hidden = false; $('#pmOut').hidden = false;
   window.addEventListener('online', renderHead); window.addEventListener('offline', renderHead);
 }
 
@@ -1772,7 +1793,7 @@ async function start() {
   if (!S.settings.mode) S.settings.mode = 'count';
   document.body.classList.toggle('mode-rec', modeRec());
   showTab('scan');
-  if (CLOUD) { $('#login').hidden = false; cloudStart() }
+  if (CLOUD) { $('#login').hidden = !!uid(); cloudStart() }
 }
 start();
 }
