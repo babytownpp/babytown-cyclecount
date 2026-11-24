@@ -177,7 +177,6 @@ main{max-width:1180px;width:100%;margin:0 auto;padding:22px 32px 48px}
 .nextc .nppc{font-size:14px;color:var(--mut)}
 .nextc .btn{flex:none;min-width:120px;min-height:52px;font-size:16px}
 .rtag.sk{background:var(--line2);color:var(--mut)}
-@media(max-width:600px){.nextc{flex-wrap:wrap;gap:12px;padding:14px}.nextc .pic{width:96px;height:96px}.nextc .nb{flex:1 1 0}.nextc b{font-size:17px}.nextc .nbc{font-size:19px}.nextc .btn{width:100%}}
 .login{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 .lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 48px -12px rgba(16,24,40,.18);padding:28px 24px}
 .lbox .mark{margin-bottom:14px}
@@ -188,6 +187,29 @@ main{max-width:1180px;width:100%;margin:0 auto;padding:22px 32px 48px}
 .lerr{color:var(--bad);font-size:14px;min-height:20px;margin:8px 0 0}
 .acct{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .acct p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.pbar{display:none;position:sticky;top:0;z-index:8;background:var(--card);border-bottom:1px solid var(--line);align-items:center;gap:6px;padding:6px 8px 8px}
+.pbtrack{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line2)}
+.pbtrack div{height:100%;width:0;background:var(--loc);transition:width .3s}
+.pbm{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:1;background:var(--line2);border-radius:10px;padding:3px}
+.pbm button{border:0;background:none;border-radius:8px;min-height:36px;font-weight:700;font-size:14px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.pbm em{font-style:normal;font-size:11px;background:var(--wn);color:#fff;border-radius:999px;padding:0 6px;line-height:17px}
+.pbm em:empty{display:none}
+#pmC[aria-pressed=true]{background:var(--brand);color:#fff}
+#pmR[aria-pressed=true]{background:var(--wn);color:#fff}
+#pmR[aria-pressed=true] em{background:#fff;color:var(--wn)}
+.pbt{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.pbt button{border:0;background:var(--line2);border-radius:8px;min-height:36px;padding:0 10px;font-weight:600;font-size:13px;color:var(--ink2);white-space:nowrap}
+.pbt b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbp{font-weight:700;font-size:14px;color:var(--loc);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px}
+.pbmenu{border:1px solid var(--line);background:#fff;border-radius:8px;width:38px;height:38px;display:grid;place-items:center;flex:none;color:var(--ink2)}
+.pmenu{position:fixed;top:52px;right:8px;z-index:9;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px -6px rgba(16,24,40,.25);padding:6px;min-width:200px}
+.pmenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:8px;padding:10px;font-weight:600;font-size:15px;color:var(--ink2);text-align:left}
+.pmenu button.on{background:var(--brand2);color:var(--brand)}
+.pmenu p{margin:4px 10px 6px;font-size:12px;color:var(--mut);border-top:1px solid var(--line2);padding-top:8px}
+body:not([data-tab=scan]) .pbm{display:none}
+body[data-tab=scan] .pbt{display:none}
+.kpi .ks{display:none}
+.kpi i{font-style:normal}
 .rtag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:var(--wn2);color:var(--wn);vertical-align:1px}
 .nx{display:inline-block;background:var(--loc);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .pi .pr{text-align:right;white-space:nowrap}
@@ -459,6 +481,77 @@ main{padding:16px 16px 100px}
 .card-h,.card-b{padding-left:16px;padding-right:16px}
 .drop{padding:14px}
 }
+@media(max-width:600px){
+.top,.side{display:none!important}
+.pbar{display:flex}
+main{padding:8px 8px 16px}
+.toast{bottom:16px}
+#v-scan .mode,#v-scan .prog{display:none}
+.sgrid{gap:8px}
+.scan-card{padding:6px;box-shadow:none;border-radius:12px}
+.scan-card label,.scan-card p{display:none}
+#scan{height:46px;font-size:18px;border-radius:9px;padding:0 12px}
+#scan::placeholder{font-size:15px}
+.nextc{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:2px 10px;padding:8px;align-items:center;border-radius:12px}
+.nextc .pic{width:58px;height:58px;border-radius:9px}
+.nextc .nh{margin:0 0 1px}
+.nextc .nht,.nextc .nppc{display:none}
+.nextc b{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nextc .nbc{font-size:15px;letter-spacing:.02em;margin-top:1px}
+.nextc .btn{min-width:0;min-height:40px;padding:4px 10px;font-size:13px;flex-direction:column;gap:0;line-height:1.2}
+.nextc .btn .km{display:block;font-size:11px}
+.feed{border-radius:12px}
+.feed .lh{padding:7px 10px}
+.lh b{display:none}
+.lg{gap:4px}
+.lg span{font-size:11px;padding:1px 7px}
+.pi{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:7px 10px}
+.pi .pic{width:40px;height:40px;border-radius:7px}
+.pi .nm{font-size:13px;line-height:1.25}
+.pi .sub{font-size:11px}
+.pi .tm{margin-left:4px;font-size:11px}
+.rtag{font-size:10px;margin-left:4px}
+.pr b{font-size:13px}
+.dtg{font-size:11px;padding:1px 6px}
+.nx{font-size:10px;padding:0 5px;margin-right:4px}
+.kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px;margin-bottom:8px}
+.kpi{padding:6px 6px 7px;border-radius:9px}
+.kpi span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kl{display:none}
+.kpi .ks{display:inline}
+.kpi b{font-size:18px;white-space:nowrap}
+.kpi small{font-size:10px}
+#v-report .toolbar{flex-wrap:nowrap;gap:6px;padding:8px}
+#rf{flex-wrap:nowrap;overflow-x:auto;flex:1;scrollbar-width:none}
+#rf::-webkit-scrollbar{display:none}
+#rf .chip{flex:none;min-height:32px;padding:3px 10px}
+#exp{min-height:34px;padding:4px 10px;font-size:13px}
+#exp .xl{display:none}
+.tbl.stack tr{padding:8px 10px}
+.setgrid{gap:8px}
+.card-h{padding:10px 12px}.card-b{padding:12px}
+.shead{padding:6px 6px 6px 12px;gap:8px}
+.hic{display:none}
+.shead b{font-size:16px}
+.shead span{font-size:11px}
+.shead button{min-height:36px;padding:0 10px;font-size:13px}
+.sbody{padding:8px 10px 10px;gap:8px}
+.prod{gap:10px}
+.prod .pic{width:54px;height:54px;border-radius:9px}
+.prod h3{font-size:15px}
+.prod .sub{font-size:12px}
+.ppc{margin-top:2px;font-size:11px}
+.bar{padding:7px 9px;border-radius:10px}
+.bh{margin-bottom:5px;font-size:13px}
+.qty{gap:8px}
+.qty label{font-size:12px;gap:3px}
+.qty input{height:46px;font-size:24px;border-radius:9px}
+#sEq{display:none}
+.tot{padding-top:0}
+.tot b{font-size:24px}
+.tot small{font-size:12px}
+.big{min-height:48px;position:sticky;bottom:6px;z-index:2}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -498,6 +591,19 @@ main{padding:16px 16px 100px}
     </div>
   </aside>
   <div class="main">
+    <div class="pbar" id="pbar">
+      <div class="pbm"><button id="pmC" aria-pressed="true">Count</button><button id="pmR" aria-pressed="false">Recount<em id="pmRN"></em></button></div>
+      <div class="pbt"><button id="pbBack">‹ Scan</button><b id="pbT"></b></div>
+      <span class="pbp" id="pbP"></span>
+      <button class="pbmenu" id="pbMenu" aria-label="Menu"><svg class="i"><use href="#i-list"/></svg></button>
+      <div class="pbtrack"><div id="pbBar"></div></div>
+    </div>
+    <div class="pmenu" id="pmenu" hidden>
+      <button data-tab="scan"><svg class="i"><use href="#i-scan"/></svg>Scan · <span class="km">ស្កេន</span></button>
+      <button data-tab="report"><svg class="i"><use href="#i-chart"/></svg>Report · <span class="km">របាយការណ៍</span></button>
+      <button data-tab="setup"><svg class="i"><use href="#i-set"/></svg>Setup · <span class="km">ការកំណត់</span></button>
+      <p id="pmSess"></p>
+    </div>
     <header class="top"><div class="topin">
       <div><h1 id="pTitle">Scan</h1><p id="pSub"></p><p id="pMeta"></p></div>
       
@@ -525,7 +631,7 @@ main{padding:16px 16px 100px}
               <div class="scanrow"><input id="scan" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Waiting for scan…"><button class="btn" id="kbd" hidden>Type</button></div>
               <p><span class="live"></span><span>Scan, enter cartons and pieces, press Enter. Scan again for a 2nd entry.</span></p>
             </div>
-            <div class="card nextc" id="nextCard" hidden><div class="pic" id="ncPic"></div><div class="nb"><div class="nh"><span class="nx">NEXT</span>Next to scan · <span class="km">ផលិតផលបន្ទាប់</span></div><b id="ncName"></b><span class="nbc" id="ncBc"></span><span class="nppc" id="ncPpc"></span></div><button class="btn" id="ncSkip">Skip · <span class="km">រំលង</span></button></div>
+            <div class="card nextc" id="nextCard" hidden><div class="pic" id="ncPic"></div><div class="nb"><div class="nh"><span class="nx">NEXT</span><span class="nht">Next to scan · <span class="km">ផលិតផលបន្ទាប់</span></span></div><b id="ncName"></b><span class="nbc" id="ncBc"></span><span class="nppc" id="ncPpc"></span></div><button class="btn" id="ncSkip">Skip · <span class="km">រំលង</span></button></div>
             <details class="card demo" id="demoScan" hidden><summary>Demo scanner <span class="mut">· tap a barcode to simulate a PDA scan</span></summary><div class="chips" id="demoChips"></div></details>
           </div>
           <div class="card feed">
@@ -539,7 +645,7 @@ main{padding:16px 16px 100px}
       <section id="v-report" hidden>
         <div class="kpis" id="rTiles"></div>
         <div class="card">
-          <div class="toolbar"><div class="chips" id="rf"></div><div class="acts"><button class="btn pri" id="exp"><svg class="i"><use href="#i-down"/></svg>Export Excel</button></div></div>
+          <div class="toolbar"><div class="chips" id="rf"></div><div class="acts"><button class="btn pri" id="exp"><svg class="i"><use href="#i-down"/></svg><span class="xl">Export </span>Excel</button></div></div>
           <div class="scroll"><table class="tbl stack" id="rTbl"></table></div>
         </div>
       </section>
@@ -1214,7 +1320,7 @@ document.addEventListener('keydown', e => {
   }
 });
 function focusScan() {
-  if (!$('#login').hidden) return;
+  if (!$('#login').hidden || !$('#pmenu').hidden) return;
   if (tab !== 'scan' || SH || !$('#alert').hidden || !$('#dlg').hidden || $('#scanMain').hidden) return;
   if (document.activeElement !== scanEl) scanEl.focus({preventScroll: true});
 }
@@ -1228,7 +1334,7 @@ scanEl.addEventListener('focus', () => $('#scanCard').classList.add('ready'));
 /* ---------- views ---------- */
 const TITLES = {scan: ['Scan', 'Scan each product and enter cartons and pieces · ស្កេនផលិតផល'], list: ['Products', 'Everything on the count list and where it stands · បញ្ជីផលិតផល'], report: ['Report', 'Results, differences and Excel export · របាយការណ៍'], setup: ['Setup', 'Product files, count session and scanner · ការកំណត់']};
 function showTab(t) {
-  tab = t;
+  tab = t; document.body.dataset.tab = t; $('#pmenu').hidden = true;
   ['scan', 'report', 'setup'].forEach(x => { $('#v-' + x).hidden = x !== t; $('#t-' + x).classList.toggle('on', x === t) });
   $('#pTitle').textContent = TITLES[t][0]; $('#pSub').textContent = TITLES[t][1];
   renderAll(); window.scrollTo(0, 0); focusScan();
@@ -1258,7 +1364,24 @@ function counts() {
   items().forEach(it => { if (needsRec(it)) { c.recAll++; c.recount++ } else if (isRec(it)) { c.recAll++; if (status(it) === 'counted') c.recDone++ } if (r1Counted(it)) c.c1++ });
   return c;
 }
+function renderPbar() {
+  const c = counts(), R_ = modeRec(), tot = R_ ? c.recAll : c.all, done = R_ ? c.recDone : c.c1;
+  $('#pbP').textContent = done + '/' + tot;
+  $('#pbBar').style.width = (tot ? done / tot * 100 : 0) + '%';
+  $('#pmC').setAttribute('aria-pressed', String(!R_)); $('#pmR').setAttribute('aria-pressed', String(R_));
+  $('#pmRN').textContent = c.recount || '';
+  $('#pbT').textContent = TITLES[tab][0];
+  $('#pmSess').textContent = S.settings.branch + ' · ' + dmy(S.session.date) + (S.settings.counter ? ' · #' + S.settings.counter : '');
+  Array.prototype.forEach.call(document.querySelectorAll('#pmenu button'), b => b.classList.toggle('on', b.dataset.tab === tab));
+}
+$('#pmC').addEventListener('click', () => setMode('count'));
+$('#pmR').addEventListener('click', () => setMode('recount'));
+$('#pbBack').addEventListener('click', () => showTab('scan'));
+$('#pbMenu').addEventListener('click', e => { e.stopPropagation(); $('#pmenu').hidden = !$('#pmenu').hidden; renderPbar() });
+$('#pmenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab) });
+document.addEventListener('click', e => { if (!$('#pmenu').hidden && !e.target.closest('#pmenu,#pbMenu')) $('#pmenu').hidden = true });
 function renderHead() {
+  renderPbar();
   $('#sCloud').textContent = CLOUD ? (navigator.onLine ? 'Cloud · online' : 'Offline · will sync') : 'This device only';
   $('#sBranch').textContent = S.settings.branch; $('#sDate').textContent = dmy(S.session.date); $('#sCounter').textContent = S.settings.counter || 'Not set';
   $('#pMeta').textContent = S.settings.branch + ' · ' + dmy(S.session.date) + (S.settings.counter ? ' · ' + S.settings.counter : '');
@@ -1341,10 +1464,10 @@ let RF = null;
 function renderReport() {
   const c = counts(), sys = hasSys();
   if (!RF || (!sys && ['short', 'over', 'equal'].indexOf(RF) >= 0)) RF = 'all';
-  const tiles = [[c.counted, 'Counted', '', ' / ' + c.all], [c.none, 'Not counted', c.none ? 'wn' : ''], [c.recDone, 'Recounted', c.recAll ? 'wn' : '', ' / ' + c.recAll]];
+  const tiles = [[c.counted, 'Counted', '', ' / ' + c.all, 'Counted'], [c.none, 'Not counted', c.none ? 'wn' : '', '', 'Left'], [c.recDone, 'Recounted', c.recAll ? 'wn' : '', ' / ' + c.recAll, 'Recount']];
   if (sys) tiles.push([c.over, 'Over', c.over ? 'ovr' : ''], [c.short, 'Short', c.short ? 'bad' : '']);
   $('#rTiles').style.gridTemplateColumns = 'repeat(' + tiles.length + ', minmax(0, 1fr))';
-  $('#rTiles').innerHTML = tiles.map(t => '<div class="kpi ' + t[2] + '"><span>' + t[1] + '</span><b>' + t[0] + (t[3] ? '<small>' + t[3] + '</small>' : '') + '</b></div>').join('');
+  $('#rTiles').innerHTML = tiles.map(t => '<div class="kpi ' + t[2] + '"><span><i class="kl">' + t[1] + '</i><i class="ks">' + (t[4] || t[1]) + '</i></span><b>' + t[0] + (t[3] ? '<small>' + t[3] + '</small>' : '') + '</b></div>').join('');
   const defs = [['all', 'All', c.all]];
   if (sys) defs.push(['short', 'Short', c.short], ['over', 'Over', c.over], ['equal', 'Equal', c.match]);
   defs.push(['none', 'Not counted', c.none], ['recount', 'Waiting recount', c.recount], ['recd', 'Recounted', c.recDone]);
