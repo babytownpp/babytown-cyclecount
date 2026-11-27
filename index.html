@@ -214,6 +214,16 @@ body[data-tab=scan] .pbt{display:none}
 .nav .out .i{color:var(--bad)}
 .nav .out:hover{background:var(--bad2)}
 .pmenu .out{border-top:1px solid var(--line2);border-radius:0 0 8px 8px;margin-top:4px}
+.pic img{cursor:zoom-in}
+.zoom{z-index:35;align-items:center;padding:16px;background:rgba(16,24,40,.82);cursor:zoom-out}
+.zbox{background:#fff;border-radius:18px;padding:14px;max-width:min(94vw,560px);width:100%;text-align:center;box-shadow:0 24px 48px -12px rgba(0,0,0,.4);animation:pop .15s ease-out}
+.zbox img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#fff}
+.zbox p{margin:10px 4px 2px;font-weight:600;font-size:16px;line-height:1.35}
+.zbox span{display:block;font-size:13px;color:var(--mut);margin-top:4px}
+.bcs{display:flex;flex-wrap:wrap;gap:4px 6px;margin:3px 0 2px}
+.bcc{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;background:#fff}
+.bcc small{font-size:10px;font-weight:700;color:var(--mut)}
+.bcc.on{border-color:var(--loc);background:var(--loc2);color:var(--loc)}
 .rtag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:var(--wn2);color:var(--wn);vertical-align:1px}
 .nx{display:inline-block;background:var(--loc);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .pi .pr{text-align:right;white-space:nowrap}
@@ -752,6 +762,7 @@ main{padding:8px 8px 16px}
     <p class="lerr" id="lgErr"></p>
   </form>
 </div>
+<div class="ov zoom" id="zoom" hidden><div class="zbox"><img id="zImg" alt=""><p id="zCap"></p><span>Tap anywhere to close · <span class="km" style="display:inline">ចុចដើម្បីបិទ</span></span></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -815,7 +826,9 @@ const strip0 = s => s.replace(/^0+(?=.)/, '');
 function buildIndex(items) {
   const m = new Map();
   items.forEach(it => { const k = keyOf(it.bc); if (!m.has(k)) m.set(k, it) });
+  items.forEach(it => { if (it.bc2) { const k = keyOf(it.bc2); if (!m.has(k)) m.set(k, it) } });
   items.forEach(it => { const z = strip0(keyOf(it.bc)); if (!m.has(z)) m.set(z, it) });
+  items.forEach(it => { if (it.bc2) { const z = strip0(keyOf(it.bc2)); if (!m.has(z)) m.set(z, it) } });
   return m;
 }
 function lookup(m, code) { const k = keyOf(code); return m.get(k) || m.get(strip0(k)) || null }
@@ -908,6 +921,7 @@ function findHeader(rows) {
     const bc = row.findIndex(c => HDR.bc.test(c));
     if (bc < 0) continue;
     const cols = {bc}, used = new Set([bc]);
+    cols.bc2 = row.findIndex((c, x) => x !== bc && HDR.bc.test(c)); if (cols.bc2 >= 0) used.add(cols.bc2);
     ['ppc', 'name', 'pic', 'grp', 'sys'].forEach(k => { const j = row.findIndex((c, x) => c && !used.has(x) && HDR[k].test(c)); cols[k] = j; if (j >= 0) used.add(j) });
     return {row: i, cols};
   }
@@ -946,7 +960,7 @@ async function thumb(u8, ext) {
   const url = URL.createObjectURL(new Blob([u8], {type}));
   try {
     const im = new Image(); im.src = url; await im.decode();
-    const k = Math.min(1, 200 / Math.max(im.naturalWidth, im.naturalHeight));
+    const k = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
     return c.toDataURL('image/jpeg', 0.82);
@@ -1078,7 +1092,9 @@ async function readProducts(file, progress) {
     let img = images.get(rg.s.r + i + 1) || '';
     if (!img && c.pic >= 0) img = urlFromCell(ws[XLSX.utils.encode_cell({r: rg.s.r + i, c: rg.s.c + c.pic})]);
     if (img) pics++;
-    list.push({bc, name, group: c.grp >= 0 ? cleanTxt(row[c.grp]) : '', ppc: ppc > 0 ? Math.round(ppc) : null, sys, img});
+    let bc2 = c.bc2 >= 0 ? cleanBc(row[c.bc2]) : '';
+    if (bc2 && keyOf(bc2) === k) bc2 = '';
+    list.push({bc, bc2, name, group: c.grp >= 0 ? cleanTxt(row[c.grp]) : '', ppc: ppc > 0 ? Math.round(ppc) : null, sys, img});
   }
   if (!list.length) throw new Error('No products found under the BARCODE column of ' + file.name + '.');
   return {file: file.name, at: Date.now(), items: list, pics, dup, hasSys: sysN > 0, sheet: sn};
@@ -1125,7 +1141,7 @@ function onScan(raw, manual) {
     if (modeRec() && needsRec(it)) { startRecount(it, 'DB'); S.log[S.log.length - 1].auto = true; save(); cloudPut(it.bc) }
     if (modeRec() && !isRec(it)) { showAlert('notrec', code, {name: nm(it), img: imgOf(it), ppc: ppcOf(it)}, it); return }
     if (!modeRec() && isRec(it)) { showAlert('inrec', code, {name: nm(it), img: imgOf(it), ppc: ppcOf(it)}, it); return }
-    beepFound(); openSheet(it); return;
+    beepFound(); openSheet(it, code); return;
   }
   const m = lookup(idxA, code);
   S.log.push({t: Date.now(), type: 'wrong', bc: code, name: m ? m.name : '', known: !!m, by: S.settings.counter});
@@ -1140,17 +1156,17 @@ const ALERTS = {
   inrec: {k: 'Recount product · ត្រូវរាប់ឡើងវិញ', t: 'This product is on the recount list', km: 'ផលិតផលនេះត្រូវរាប់ឡើងវិញ', h: 'Count it again in Recount.', alt: ['recount', 'Switch to Recount and open it']},
   nolist: {k: 'No count list · មិនទាន់មានបញ្ជី', t: 'Upload the count list first', km: 'សូមបញ្ចូលបញ្ជីផលិតផលត្រូវរាប់ជាមុនសិន', h: 'Go to Setup → 1. Count list.'}
 };
-function setPic(el, src) { el.textContent = ''; if (src) { const im = new Image(); im.alt = ''; im.src = src; el.appendChild(im) } else el.textContent = 'No picture' }
+function setPic(el, src, name) { el.textContent = ''; if (src) { const im = new Image(); im.alt = name || ''; im.src = src; el.appendChild(im) } else el.textContent = 'No picture' }
 let altIt = null;
 function showAlert(kind, code, m, it) {
   const a = ALERTS[kind];
   $('#alert').className = 'ov alert ' + kind;
   $('#aKick').textContent = a.k; $('#aTitle').textContent = a.t; $('#aKm').textContent = a.km; $('#aHelp').textContent = a.h;
   $('#aProd').hidden = kind === 'typed';
-  setPic($('#aPic'), m ? m.img : '');
+  setPic($('#aPic'), m ? m.img : '', m ? m.name : '');
   $('#aName').textContent = m ? (m.name || 'No name') : (kind === 'unknown' && !P.all ? 'Name unknown: upload All products in Setup' : 'Product not found in the files');
   $('#aBc').textContent = code + (m && m.ppc ? ' · 1 ctn = ' + m.ppc + ' pcs' : '');
-  altIt = a.alt ? {m: a.alt[0], it} : null;
+  altIt = a.alt ? {m: a.alt[0], it, code} : null;
   $('#aAlt').hidden = !a.alt; if (a.alt) $('#aAlt').textContent = a.alt[1];
   $('#alert').hidden = false; document.body.classList.add('modal');
   if (kind === 'typed' || kind === 'nolist' || kind === 'notrec' || kind === 'inrec') tone([[400, 0.25, 'square']]); else beepBad();
@@ -1158,17 +1174,17 @@ function showAlert(kind, code, m, it) {
 }
 function closeAlert() { $('#alert').hidden = true; document.body.classList.remove('modal'); focusScan() }
 $('#aOk').addEventListener('click', closeAlert);
-$('#aAlt').addEventListener('click', () => { const x = altIt; closeAlert(); if (x) { setMode(x.m); if (x.it) { beepFound(); openSheet(x.it) } } });
+$('#aAlt').addEventListener('click', () => { const x = altIt; closeAlert(); if (x) { setMode(x.m); if (x.it) { beepFound(); openSheet(x.it, x.code) } } });
 $('#mCount').addEventListener('click', () => setMode('count'));
 $('#mRec').addEventListener('click', () => setMode('recount'));
 
 /* ---------- entry sheet: entry 1, then entry 2 on the next scan ---------- */
 let SH = null;
 const QF = ['#c1', '#p1', '#c2', '#p2'];
-function openSheet(it) {
+function openSheet(it, code) {
   let created = false;
   if (!S.counts[it.bc]) { S.counts[it.bc] = {rounds: [{no: 1, scope: 'DB', at: Date.now(), loc: {D: null, B: null}}]}; created = true }
-  SH = {it, created};
+  SH = {it, created, code: code || ''};
   $('#sheet').hidden = false; document.body.classList.add('modal');
   renderSheet();
 }
@@ -1179,9 +1195,11 @@ function renderSheet() {
   SH.stage = v1 ? (v2 ? 2 : 1) : (v2 ? 1 : 0);
   SH.v1 = v1 || (v2 && !v1 ? v2 : null); SH.v2 = v1 ? v2 : null;
   $('#sRound').hidden = true; $('#sTitle').textContent = r.no > 1 ? 'Recount #' + r.no : 'Count stock'; $('#sTitleKm').textContent = r.no > 1 ? 'រាប់ឡើងវិញ' : 'រាប់ស្តុក';
-  setPic($('#sPic'), imgOf(it));
+  setPic($('#sPic'), imgOf(it), nm(it));
   $('#sName').textContent = nm(it);
-  $('#sSub').textContent = it.bc + (grpOf(it) ? ' · ' + grpOf(it) : '');
+  const sc = keyOf(SH.code || ''), hit = b => b && sc && (keyOf(b) === sc || strip0(keyOf(b)) === strip0(sc));
+  const chip = (lab, b) => '<span class="bcc' + (hit(b) ? ' on' : '') + '">' + esc(b) + (hit(b) ? ' ✓' : '') + '</span>';
+  $('#sSub').innerHTML = '<div class="bcs">' + chip('BARCODE', it.bc) + (it.bc2 ? chip('BARCODE 1', it.bc2) : '') + '</div>' + (grpOf(it) ? '<div>' + esc(grpOf(it)) + '</div>' : '');
   $('#sPpc').textContent = p > 1 ? '1 ctn = ' + p + ' pcs' : 'Counted by piece';
   const one = p <= 1;
   ['#lc1', '#lc2'].forEach(s => { $(s).hidden = one });
@@ -1297,6 +1315,7 @@ scanEl.addEventListener('keydown', e => {
 let kb = {s: '', t0: 0, t1: 0}, kbTm = 0;
 const kbFast = () => kb.s.length >= 4 && (kb.t1 - kb.t0) / (kb.s.length - 1) < 45;
 function kbSubmit() {
+  closeZoom();
   clearTimeout(kbTm);
   const code = kb.s, man = !kbFast(); kb = {s: '', t0: 0, t1: 0};
   if (!code) return;
@@ -1309,6 +1328,7 @@ function kbSubmit() {
 document.addEventListener('keydown', e => {
   const t = e.target, tag = t && t.tagName;
   if (!$('#dlg').hidden && e.key === 'Escape' && dlgDone) { dlgDone(null); return }
+  if (!$('#zoom').hidden && (e.key === 'Escape' || ((e.key === 'Enter' || e.keyCode === 13) && !kb.s))) { e.preventDefault(); closeZoom(); return }
   if (SH && e.key === 'Escape') { e.preventDefault(); cancelSheet(); return }
   if (t === scanEl) return;
   if ((tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') && t.type !== 'checkbox' && t.type !== 'file') return;
@@ -1326,7 +1346,27 @@ document.addEventListener('keydown', e => {
     clearTimeout(kbTm); kbTm = setTimeout(() => { if (kb.s.length >= 6 && kbFast()) kbSubmit(); else kb = {s: '', t0: 0, t1: 0} }, 300);
   }
 });
+let zBack = null, lastQty = null;
+document.addEventListener('focusin', e => { if (e.target && /^[cp][12]$/.test(e.target.id)) lastQty = e.target });
+function openZoom(img) {
+  zBack = document.activeElement;
+  $('#zImg').src = img.src; $('#zCap').textContent = img.alt || '';
+  $('#zoom').hidden = false;
+}
+function closeZoom() {
+  if ($('#zoom').hidden) return;
+  $('#zoom').hidden = true;
+  if (SH) { const f = (lastQty && lastQty.offsetParent !== null) ? lastQty : QF.map(q => $(q)).find(el => el.offsetParent !== null); if (f) f.focus() }
+  else if (zBack && zBack !== document.body && document.contains(zBack) && zBack.offsetParent !== null) zBack.focus(); else focusScan();
+  zBack = null;
+}
+document.addEventListener('click', e => {
+  if (!$('#zoom').hidden) { closeZoom(); e.stopPropagation(); return }
+  const im = e.target.closest('.pic img');
+  if (im) { e.stopPropagation(); openZoom(im) }
+}, true);
 function focusScan() {
+  if (!$('#zoom').hidden) return;
   if (!$('#login').hidden || !$('#pmenu').hidden) return;
   if (tab !== 'scan' || SH || !$('#alert').hidden || !$('#dlg').hidden || $('#scanMain').hidden) return;
   if (document.activeElement !== scanEl) scanEl.focus({preventScroll: true});
@@ -1442,18 +1482,18 @@ function renderScan() {
   const nx = todo[0];
   NEXT = nx ? nx.bc : null;
   $('#nextCard').hidden = !nx;
-  if (nx) { setPic($('#ncPic'), imgOf(nx)); $('#ncName').textContent = nm(nx); $('#ncBc').textContent = nx.bc; $('#ncPpc').textContent = (ppcOf(nx) > 1 ? '1 ctn = ' + ppcOf(nx) + ' pcs' : 'Counted by piece') + (skipped(nx) ? ' · skipped before' : ''); $('#ncSkip').disabled = todo.length < 2 }
+  if (nx) { setPic($('#ncPic'), imgOf(nx), nm(nx)); $('#ncName').textContent = nm(nx); $('#ncBc').textContent = nx.bc; $('#ncPpc').textContent = (ppcOf(nx) > 1 ? '1 ctn = ' + ppcOf(nx) + ' pcs' : 'Counted by piece') + (skipped(nx) ? ' · skipped before' : ''); $('#ncSkip').disabled = todo.length < 2 }
   const doneL = (R_ ? items().filter(it => isRec(it) && status(it) === 'counted') : items().filter(r1Counted)).sort((a, b) => roundT(rnd(b)) - roundT(rnd(a)));
   const info = it => { const p = ppcOf(it), r = rnd(it), t = roundTot(r, p), d = hasSys() && it.sys != null ? t - it.sys : null; return {p, t, d, k: d == null ? 'match' : d < 0 ? 'short' : d > 0 ? 'over' : 'match'} };
   const tally = {short: 0, over: 0, match: 0};
   doneL.forEach(it => tally[info(it).k]++);
   $('#lhT').textContent = R_ ? 'Recount list' : 'Products';
   $('#lhLg').innerHTML = '<span class="l-todo">' + (R_ ? 'To recount ' : 'To scan ') + todo.length + '</span>' + (hasSys() ? '<span class="l-short">Short ' + tally.short + '</span><span class="l-over">Over ' + tally.over + '</span><span class="l-match">Equal ' + tally.match + '</span>' : '<span class="l-match">Counted ' + doneL.length + '</span>');
-  const list = todo.concat(doneL);
+  const rest = todo.slice(1), list = rest.concat(doneL);
   const emptyTxt = R_ ? (hasSys() ? 'No differences yet. Products whose count is different from system stock appear here automatically.' : 'Recount needs system stock. Add a Stock Qty. Pcs column to the count list.') : 'No products on the count list.';
-  const pic = it => '<div class="pic">' + (imgOf(it) ? '<img alt="" loading="lazy" src="' + esc(imgOf(it)) + '">' : '') + '</div>';
+  const pic = it => '<div class="pic">' + (imgOf(it) ? '<img alt="' + esc(nm(it)) + '" loading="lazy" src="' + esc(imgOf(it)) + '">' : '') + '</div>';
   $('#pl').innerHTML = list.length ? list.slice(0, PV.n).map((it, i) => {
-    const isTodo = i < todo.length, next = i === 0 && isTodo, x = info(it);
+    const isTodo = i < rest.length, next = false, x = info(it);
     const sub = esc(it.bc) + (x.p > 1 ? ' · 1 ctn = ' + x.p + ' pcs' : '') + (isTodo && skipped(it) ? '<span class="rtag sk">Skipped</span>' : '') + (!R_ && pendRec(it) ? '<span class="rtag">Recount</span>' : !R_ && isRec(it) ? '<span class="rtag">Recounted</span>' : '') + (isTodo ? '' : '<span class="tm"><svg class="i"><use href="#i-clock"/></svg>' + hm(roundT(rnd(it))) + '</span>');
     const right = isTodo ? '' : '<b>' + x.t + ' pcs</b>' + (x.d == null ? '<span class="dtg match">✓ Counted</span>' : x.d === 0 ? '<span class="dtg match">✓ Equal</span>' : x.d < 0 ? '<span class="dtg short">▼ ' + (-x.d) + ' Short</span>' : '<span class="dtg over">▲ +' + x.d + ' Over</span>');
     return '<li class="pi ' + (isTodo ? 'st-todo' : 'st-' + x.k) + '">' + pic(it) + '<div><div class="nm">' + (next ? '<span class="nx">NEXT</span>' : '') + esc(nm(it)) + '</div><div class="sub">' + sub + '</div></div><div class="pr">' + right + '</div></li>';
@@ -1498,7 +1538,7 @@ function renderReport() {
   $('#rTbl').innerHTML = head + '<tbody>' + (rows.length ? rows.map(it => {
     const s = status(it), r = lastR(it.bc), p = ppcOf(it), d = diffOf(it);
     const r1 = rec0(it)[0], rr = isRec(it) ? r : null, d1 = roundDone(r1), dr = roundDone(rr);
-    return '<tr><td class="pn" data-l="Product"><div class="pc"><div class="pic sm">' + (imgOf(it) ? '<img alt="" loading="lazy" src="' + esc(imgOf(it)) + '">' : '') + '</div><div><b>' + esc(nm(it)) + '</b><div class="sub">' + esc(it.bc) + '</div></div></div></td>' +
+    return '<tr><td class="pn" data-l="Product"><div class="pc"><div class="pic sm">' + (imgOf(it) ? '<img alt="' + esc(nm(it)) + '" loading="lazy" src="' + esc(imgOf(it)) + '">' : '') + '</div><div><b>' + esc(nm(it)) + '</b><div class="sub">' + esc(it.bc) + '</div></div></div></td>' +
       ec(r1 && r1.loc.D, p, 'Count · Entry 1', true) + ec(r1 && r1.loc.B, p, 'Count · Entry 2') + '<td class="n' + (d1 && !rr ? ' bt' : '') + '" data-l="Count total">' + (d1 ? roundTot(r1, p) : '') + '</td>' +
       ec(rr && rr.loc.D, p, 'Recount · Entry 1', true) + ec(rr && rr.loc.B, p, 'Recount · Entry 2') + '<td class="n' + (dr ? ' bt' : '') + '" data-l="Recount total">' + (rr ? (dr ? roundTot(rr, p) + (rr.no > 2 ? ' <span class="sub">#' + rr.no + '</span>' : '') : '<span class="wait">waiting</span>') : '') + '</td>' +
       (sys ? '<td class="n sep" data-l="System">' + (it.sys == null ? '' : it.sys) + '</td><td class="n ' + (d == null ? '' : d < 0 ? 'neg' : d > 0 ? 'pos' : 'zero') + '" data-l="Difference">' + (d == null ? '' : d === 0 ? '0' : signed(d)) + '</td>' : '') +
@@ -1617,14 +1657,14 @@ function exportXlsx() {
   if (!window.XLSX) { toast('Excel library did not load. Check the internet.', true); return }
   if (!items().length) { toast('Nothing to export yet', true); return }
   const sys = hasSys(), demo = P.count.demo;
-  const H = ['No', 'BARCODES', 'NAME', 'Group Product', 'Pcs/Ctn',
+  const H = ['No', 'BARCODES', 'BARCODE 1', 'NAME', 'Group Product', 'Pcs/Ctn',
     'Count E1\nកេស Ctn', 'Count E1\nដុំ Pcs', 'Count E1\nTime', 'Count E2\nកេស Ctn', 'Count E2\nដុំ Pcs', 'Count E2\nTime', 'Count\ntotal pcs',
     'Recount E1\nកេស Ctn', 'Recount E1\nដុំ Pcs', 'Recount E1\nTime', 'Recount E2\nកេស Ctn', 'Recount E2\nដុំ Pcs', 'Recount E2\nTime', 'Recount\ntotal pcs',
     'Final pcs\nសរុប', 'Final\nctn + pcs'];
   if (sys) H.push('System stock\nស្តុកប្រព័ន្ធ', 'Difference\nខុសគ្នា');
   H.push('Count #', 'Status', 'Counter\nអ្នកឆែក');
-  const FIN = 19, DIF = 22;
-  const fills = H.map((h, i) => i >= 5 && i <= 11 ? '2563EB' : i >= 12 && i <= 18 ? 'B54708' : i === 19 || i === 20 ? '101828' : '475467');
+  const FIN = 20, DIF = 23;
+  const fills = H.map((h, i) => i >= 6 && i <= 12 ? '2563EB' : i >= 13 && i <= 19 ? 'B54708' : i === 20 || i === 21 ? '101828' : '475467');
   const aoa = [['របាយការណ៍ឆែកស្តុក · Stock Counting Report' + (demo ? ' (DEMO)' : '')], ['ទីតាំង / Branch: ' + S.settings.branch, '', '', 'អ្នកឆែក / Counter: ' + (S.settings.counter || '')], ['ថ្ងៃទី / Date: ' + dmy(S.session.date), '', '', 'Exported: ' + dmy(today()) + ' ' + hm(Date.now())], H];
   const when = t => (ymd(t) === S.session.date ? '' : dmy(ymd(t)).slice(0, 5) + ' ') + hm(t);
   items().forEach((it, i) => {
@@ -1634,21 +1674,21 @@ function exportXlsx() {
     const rv = rd => rd ? ent(rd.loc.D).concat(ent(rd.loc.B), [roundDone(rd) ? roundTot(rd, p) : '']) : ['', '', '', '', '', '', ''];
     const who = [];
     rec0(it).forEach(rd => ['D', 'B'].forEach(l => { if (own(rd.loc[l])) rd.loc[l].e.forEach(e => { if (e.by && who.indexOf(e.by) < 0) who.push(e.by) }) }));
-    const row = [i + 1, it.bc, nm(it), grpOf(it), p, ...rv(r1), ...rv(rr), cnt ? totalOf(it) : '', cnt ? cp(totalOf(it), p) : ''];
+    const row = [i + 1, it.bc, it.bc2 || '', nm(it), grpOf(it), p, ...rv(r1), ...rv(rr), cnt ? totalOf(it) : '', cnt ? cp(totalOf(it), p) : ''];
     if (sys) row.push(it.sys == null ? '' : it.sys, d == null ? '' : d);
     row.push(r && roundDone(r1) ? r.no : '', (s === 'counted' ? (d ? (d > 0 ? 'Over' : 'Short') : sys && it.sys != null ? 'Equal' : 'Counted') : s === 'recount' ? 'Waiting for recount' : 'Not counted') + (isRec(it) && s === 'counted' ? ' (recounted)' : needsRec(it) ? ' – needs recount' : ''),
       roundDone(r1) ? (who.join(', ') || S.settings.counter || '') : '');
     aoa.push(row);
   });
-  const widths = [5, 16, 40, 22, 8, 8, 8, 9, 8, 8, 9, 10, 9, 9, 9, 9, 9, 9, 10, 11, 15].concat(sys ? [12, 12] : [], [8, 22, 14]);
+  const widths = [5, 16, 16, 40, 22, 8, 8, 8, 9, 8, 8, 9, 10, 9, 9, 9, 9, 9, 9, 10, 11, 15].concat(sys ? [12, 12] : [], [8, 22, 14]);
   const ws = sheetFrom(aoa, widths, 3, fills);
   ws['!merges'] = [{s: {r: 0, c: 0}, e: {r: 0, c: widths.length - 1}}, {s: {r: 1, c: 0}, e: {r: 1, c: 2}}, {s: {r: 2, c: 0}, e: {r: 2, c: 2}}];
   ws['!rows'] = [{hpt: 30}, {hpt: 20}, {hpt: 20}, {hpt: 40}];
   styleRange(ws, 0, 0, widths.length - 1, {font: F({bold: true, sz: 16, color: {rgb: '142D3E'}}), alignment: {horizontal: 'center', vertical: 'center'}});
   [1, 2].forEach(r => { styleRange(ws, r, 0, 2, {font: F({bold: true})}); styleRange(ws, r, 3, 6, {font: F({bold: true})}) });
   for (let r = 4; r < aoa.length; r++) {
-    const b = XLSX.utils.encode_cell({r, c: 1}); ws[b].t = 's'; ws[b].v = String(ws[b].v); ws[b].s.alignment = {horizontal: 'left', vertical: 'center'};
-    [7, 10, 14, 17].forEach(c => { const a = XLSX.utils.encode_cell({r, c}); ws[a].s = Object.assign({}, ws[a].s, {alignment: {horizontal: 'center', vertical: 'center'}, font: F({color: {rgb: '667085'}})}) });
+    [1, 2].forEach(c => { const b = XLSX.utils.encode_cell({r, c}); ws[b].t = 's'; ws[b].v = String(ws[b].v); ws[b].s.alignment = {horizontal: 'left', vertical: 'center'} });
+    [8, 11, 15, 18].forEach(c => { const a = XLSX.utils.encode_cell({r, c}); ws[a].s = Object.assign({}, ws[a].s, {alignment: {horizontal: 'center', vertical: 'center'}, font: F({color: {rgb: '667085'}})}) });
     const tc = XLSX.utils.encode_cell({r, c: FIN}); ws[tc].s = Object.assign({}, ws[tc].s, {font: F({bold: true})});
     if (sys) { const dc = XLSX.utils.encode_cell({r, c: DIF}), dv = ws[dc].v; if (typeof dv === 'number') { ws[dc].s = Object.assign({}, ws[dc].s, {numFmt: '+#,##0;-#,##0;0', font: F({bold: true, color: {rgb: dv < 0 ? 'C91F1F' : dv > 0 ? 'DC6803' : '13804F'}})}) } }
   }
