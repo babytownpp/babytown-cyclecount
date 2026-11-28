@@ -176,7 +176,9 @@ main{max-width:1180px;width:100%;margin:0 auto;padding:22px 32px 48px}
 .nextc .nbc{display:block;font-size:22px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--ink2)}
 .nextc .nppc{font-size:14px;color:var(--mut)}
 .nextc .btn{flex:none;min-width:120px;min-height:52px;font-size:16px}
-.rtag.sk{background:var(--line2);color:var(--mut)}
+.rtag.sk{background:#7f56d9;color:#fff;font-size:11px;padding:1px 7px}
+.pi.st-skip{background:#f9f5ff;box-shadow:inset 4px 0 0 #7f56d9}
+.lg .l-skip{background:#ebe9fe;color:#5925dc}
 .login{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 .lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 48px -12px rgba(16,24,40,.18);padding:28px 24px}
 .lbox .mark{margin-bottom:14px}
@@ -224,6 +226,11 @@ body[data-tab=scan] .pbt{display:none}
 .bcc{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;background:#fff}
 .bcc small{font-size:10px;font-weight:700;color:var(--mut)}
 .bcc.on{border-color:var(--loc);background:var(--loc2);color:var(--loc)}
+.place{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line2);border-radius:11px;padding:3px;margin-bottom:10px}
+.place button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;background:none;border-radius:8px;font-weight:700;font-size:15px;color:var(--mut);white-space:nowrap}
+.place button .i{width:18px;height:18px}
+.place button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.2)}
+.bar .bs.here{background:var(--d);color:#fff}
 .rtag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:var(--wn2);color:var(--wn);vertical-align:1px}
 .nx{display:inline-block;background:var(--loc);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .pi .pr{text-align:right;white-space:nowrap}
@@ -505,6 +512,8 @@ main{padding:8px 8px 16px}
 .scan-card{padding:6px;box-shadow:none;border-radius:12px}
 .scan-card label,.scan-card p{display:none}
 #scan{height:46px;font-size:18px;border-radius:9px;padding:0 12px}
+.place{margin-bottom:6px}
+.place button{min-height:36px;font-size:13px}
 #scan::placeholder{font-size:15px}
 .nextc{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:2px 10px;padding:8px;align-items:center;border-radius:12px}
 .nextc .pic{width:58px;height:58px;border-radius:9px}
@@ -645,8 +654,9 @@ main{padding:8px 8px 16px}
             </div>
             <div class="card scan-card" id="scanCard">
               <label for="scan"><svg class="i"><use href="#i-scan"/></svg>Scan barcode <span class="km mut">· ស្កេនបាកូដ</span></label>
+              <div class="place" role="group" aria-label="Counting place"><button id="plBack" aria-pressed="true"><svg class="i"><use href="#i-box"/></svg>Backroom</button><button id="plDisp" aria-pressed="false"><svg class="i"><use href="#i-shelf"/></svg>Display shelf</button></div>
               <div class="scanrow"><input id="scan" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Waiting for scan…"><button class="btn" id="kbd" hidden>Type</button></div>
-              <p><span class="live"></span><span>Scan, enter cartons and pieces, press Enter. Scan again for a 2nd entry.</span></p>
+              <p><span class="live"></span><span>Choose the place, scan, enter cartons and pieces, press Enter.</span></p>
             </div>
             <div class="card nextc" id="nextCard" hidden><div class="pic" id="ncPic"></div><div class="nb"><div class="nh"><span class="nx">NEXT</span><span class="nht">Next to scan · <span class="km">ផលិតផលបន្ទាប់</span></span></div><b id="ncName"></b><span class="nbc" id="ncBc"></span><span class="nppc" id="ncPpc"></span></div><button class="btn" id="ncSkip">Skip · <span class="km">រំលង</span></button></div>
             <details class="card demo" id="demoScan" hidden><summary>Demo scanner <span class="mut">· tap a barcode to simulate a PDA scan</span></summary><div class="chips" id="demoChips"></div></details>
@@ -726,11 +736,11 @@ main{padding:8px 8px 16px}
     <div class="shead"><span class="hic"><svg class="i"><use href="#i-scan"/></svg></span><div><b id="sTitle">Count stock</b><span class="km" id="sTitleKm">រាប់ស្តុក</span></div><em id="sRound" hidden></em><button id="sClose"><svg class="i"><use href="#i-x"/></svg>Cancel</button></div>
     <div class="sbody">
       <div class="prod"><div class="pic" id="sPic"></div><div><h3 id="sName"></h3><div class="sub" id="sSub"></div><span class="ppc" id="sPpc"></span></div></div>
-      <div class="bar" id="bar1"><div class="bh"><b>Entry 1 · <span class="km">លើកទី១</span></b><span class="bs" id="b1s"></span><span class="bt" id="b1t"></span></div>
+      <div class="bar" id="bar1"><div class="bh"><b>Backroom · <span class="km">ឃ្លាំងខាងក្រោយ</span></b><span class="bs" id="b1s"></span><span class="bt" id="b1t"></span></div>
         <div class="qty" id="q1"><label id="lc1"><span>Carton · <span class="km">កេស</span></span><input id="c1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label><label><span>Pieces · <span class="km">ដុំ</span></span><input id="p1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label></div></div>
-      <div class="bar" id="bar2" hidden><div class="bh"><b>Entry 2 · <span class="km">លើកទី២</span></b><span class="bs" id="b2s"></span><span class="bt" id="b2t"></span></div>
+      <div class="bar" id="bar2"><div class="bh"><b>Display shelf · <span class="km">ធ្នើតាំងលក់</span></b><span class="bs" id="b2s"></span><span class="bt" id="b2t"></span></div>
         <div class="qty" id="q2"><label id="lc2"><span>Carton · <span class="km">កេស</span></span><input id="c2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label><label><span>Pieces · <span class="km">ដុំ</span></span><input id="p2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label></div></div>
-      <p class="eq" id="sEq">Found this product in another place too? Save, then scan it again for Entry 2.</p>
+      <p class="eq" id="sEq" hidden></p>
       <div class="tot"><div class="tl"><span>Total stock · <span class="km">ស្តុកសរុប</span></span><small id="sTotC"></small></div><b id="sTot"></b></div>
       <button class="btn loc big" id="sSave">Save · <span class="km">រក្សាទុក</span></button>
       
@@ -1189,12 +1199,14 @@ function openSheet(it, code) {
   renderSheet();
 }
 const slotVal = l => own(l) ? {c: sumC(l), p: sumP(l)} : null;
+const PLACE = {1: {en: 'Backroom', km: 'ឃ្លាំងខាងក្រោយ'}, 2: {en: 'Display shelf', km: 'ធ្នើតាំងលក់'}};
+const actBar = () => (S.settings.place || 'back') === 'disp' ? 2 : 1;
 function renderSheet() {
-  const it = SH.it, p = ppcOf(it), r = lastR(it.bc);
-  const v1 = slotVal(r.loc.D), v2 = slotVal(r.loc.B);
-  SH.stage = v1 ? (v2 ? 2 : 1) : (v2 ? 1 : 0);
-  SH.v1 = v1 || (v2 && !v1 ? v2 : null); SH.v2 = v1 ? v2 : null;
-  $('#sRound').hidden = true; $('#sTitle').textContent = r.no > 1 ? 'Recount #' + r.no : 'Count stock'; $('#sTitleKm').textContent = r.no > 1 ? 'រាប់ឡើងវិញ' : 'រាប់ស្តុក';
+  const it = SH.it, p = ppcOf(it), r = lastR(it.bc), act = actBar();
+  SH.v1 = slotVal(r.loc.D); SH.v2 = slotVal(r.loc.B); SH.act = act;
+  $('#sRound').hidden = true;
+  $('#sTitle').textContent = (r.no > 1 ? 'Recount #' + r.no : 'Count') + ' · ' + PLACE[act].en;
+  $('#sTitleKm').textContent = (r.no > 1 ? 'រាប់ឡើងវិញ' : 'រាប់ស្តុក') + ' · ' + PLACE[act].km;
   setPic($('#sPic'), imgOf(it), nm(it));
   $('#sName').textContent = nm(it);
   const sc = keyOf(SH.code || ''), hit = b => b && sc && (keyOf(b) === sc || strip0(keyOf(b)) === strip0(sc));
@@ -1206,13 +1218,14 @@ function renderSheet() {
   ['#q1', '#q2'].forEach(s => { $(s).className = 'qty' + (one ? ' one' : '') });
   const fill = (cs, ps, v) => { $(cs).value = v && !one ? String(v.c) : ''; $(ps).value = v ? String(one ? v.c * p + v.p : v.p) : ''; $(cs)._val = $(cs).value; $(ps)._val = $(ps).value };
   fill('#c1', '#p1', SH.v1); fill('#c2', '#p2', SH.v2);
-  $('#bar2').hidden = SH.stage === 0;
-  $('#bar1').className = 'bar' + (SH.stage === 0 ? ' on' : ' saved');
-  $('#bar2').className = 'bar' + (SH.stage === 1 ? ' on' : ' saved');
-  $('#b1s').textContent = SH.stage === 0 ? 'New' : 'Saved';
-  $('#b2s').textContent = SH.stage === 1 ? 'New' : 'Saved';
+  [1, 2].forEach(n => {
+    const v = n === 1 ? SH.v1 : SH.v2;
+    $('#bar' + n).className = 'bar' + (n === act ? ' on' : v ? ' saved' : '');
+    $('#b' + n + 's').textContent = n === act ? 'Counting here' : v ? 'Saved' : 'Not counted';
+    $('#b' + n + 's').className = 'bs' + (n === act ? ' here' : '');
+  });
   updTotal();
-  const f = SH.stage === 0 ? (one ? '#p1' : '#c1') : (one ? '#p2' : '#c2');
+  const f = '#' + (one ? 'p' : 'c') + act;
   setTimeout(() => { const el = $(f); el.focus(); el.select() }, 30);
 }
 function readBar(n) {
@@ -1222,23 +1235,22 @@ function readBar(n) {
 }
 function updTotal() {
   if (!SH) return;
-  const p = ppcOf(SH.it), b1 = readBar(1), b2 = $('#bar2').hidden ? null : readBar(2);
+  const p = ppcOf(SH.it), b1 = readBar(1), b2 = readBar(2);
   const t1 = b1 ? b1.c * p + b1.p : 0, t2 = b2 ? b2.c * p + b2.p : 0, tt = t1 + t2;
   $('#b1t').textContent = b1 ? '= ' + t1 + ' pcs' : '';
   $('#b2t').textContent = b2 ? '= ' + t2 + ' pcs' : '';
   $('#sTot').textContent = tt + ' pcs';
-  $('#sTotC').textContent = $('#bar2').hidden ? (p > 1 && tt >= p ? cp(tt, p) : '') : 'Entry 1: ' + t1 + ' + Entry 2: ' + t2 + (p > 1 ? ' · ' + cp(tt, p) : '');
-  $('#sEq').hidden = !$('#bar2').hidden;
+  $('#sTotC').textContent = 'Backroom ' + t1 + ' + Display ' + t2 + (p > 1 && tt >= p ? ' · ' + cp(tt, p) : '');
 }
 const same = (a, b) => (!a && !b) || (a && b && a.c === b.c && a.p === b.p);
 function saveSheet() {
   if (!SH) return;
   const it = SH.it, bc = it.bc, p = ppcOf(it), r = lastR(bc);
-  let b1 = readBar(1), b2 = $('#bar2').hidden ? null : readBar(2);
-  if (!b1 && b2) { b1 = b2; b2 = null }
-  if (!b1) { toast('Enter a quantity. 0 is OK. · សូមបញ្ចូលចំនួន', true); $(ppcOf(it) <= 1 ? '#p1' : '#c1').focus(); return }
-  if (same(b1, SH.v1) && same(b2, SH.v2)) {
-    if (SH.stage === 1) { toast('Enter the quantity for Entry 2, or press Cancel.', true); $(p <= 1 ? '#p2' : '#c2').focus(); return }
+  const b1 = readBar(1), b2 = readBar(2), act = SH.act, af = '#' + (p <= 1 ? 'p' : 'c') + act;
+  if (!b1 && !b2) { toast('Enter a quantity. 0 is OK. · សូមបញ្ចូលចំនួន', true); $(af).focus(); return }
+  const ch1 = !same(b1, SH.v1), ch2 = !same(b2, SH.v2);
+  if (!ch1 && !ch2) {
+    if (!(act === 1 ? b1 : b2)) { toast('Enter the quantity for ' + PLACE[act].en + ', or press Cancel.', true); $(af).focus(); return }
     cancelSheet(); return;
   }
   if ([b1, b2].some(b => b && (b.c > 9999 || b.p > 99999))) { toast('That quantity looks too large. Check it.', true); return }
@@ -1246,12 +1258,12 @@ function saveSheet() {
   const before = SH.created ? null : clone(S.counts[bc]);
   const slot = (b, old, prev) => !b ? null : same(b, old) ? prev : {e: [{c: b.c, p: b.p, t, by}], carried: false};
   const prevD = r.loc.D, prevB = r.loc.B;
-  r.loc.D = slot(b1, SH.v1, SH.v1 ? (own(prevD) ? prevD : prevB) : null);
-  r.loc.B = slot(b2, SH.v2, own(prevB) && SH.v2 ? prevB : null);
-  const what = SH.stage === 0 ? 'Entry 1' : SH.stage === 1 && b2 ? 'Entry 2' : 'Edited';
+  r.loc.D = slot(b1, SH.v1, own(prevD) ? prevD : null);
+  r.loc.B = slot(b2, SH.v2, own(prevB) ? prevB : null);
+  const what = ch1 && ch2 ? 'Edited' : ch1 ? 'Backroom' : 'Display';
   const tot = sumL(r.loc.D, p) + sumL(r.loc.B, p);
   cloudPut(bc);
-  S.log.push({t, type: 'count', bc, round: r.no, what, c1: b1.c, p1: b1.p, c2: b2 ? b2.c : null, p2: b2 ? b2.p : null, tot, by, before});
+  S.log.push({t, type: 'count', bc, round: r.no, what, c1: b1 ? b1.c : null, p1: b1 ? b1.p : null, c2: b2 ? b2.c : null, p2: b2 ? b2.p : null, tot, by, before});
   let n = 0;
   for (let i = S.log.length - 1; i >= 0; i--) if ('before' in S.log[i] && ++n > 30) delete S.log[i].before;
   SH = null; closeSheetUI(); save(); beepSaved(); renderAll();
@@ -1268,7 +1280,7 @@ function scanInSheet(code) {
   beepBad(); toast('Another product was scanned. Save or cancel this one first. · សូមរក្សាទុក ឬបោះបង់សិន', true);
 }
 function nextField(inp) {
-  const vis = QF.map(s => $(s)).filter(el => el.offsetParent !== null);
+  const n = inp.id.slice(1), vis = ['#c' + n, '#p' + n].map(s => $(s)).filter(el => el.offsetParent !== null);
   const i = vis.indexOf(inp);
   if (i >= 0 && i < vis.length - 1) { vis[i + 1].focus(); vis[i + 1].select() } else saveSheet();
 }
@@ -1457,7 +1469,14 @@ $('#ncSkip').addEventListener('click', () => {
 const roundT = r => r ? Math.max(0, ...['D', 'B'].map(l => own(r.loc[l]) ? Math.max(...r.loc[l].e.map(e => e.t)) : 0)) : 0;
 const lastT = it => { const r = lastR(it.bc); return r ? Math.max(0, ...['D', 'B'].map(l => own(r.loc[l]) ? Math.max(...r.loc[l].e.map(e => e.t)) : 0)) : 0 };
 $('#plMore').addEventListener('click', () => { PV.n += 100; renderScan(); focusScan() });
+function setPlace(pl) {
+  S.settings.place = pl; save(); renderScan();
+  toast('Counting at ' + PLACE[pl === 'disp' ? 2 : 1].en + ' · ' + PLACE[pl === 'disp' ? 2 : 1].km); focusScan();
+}
+$('#plBack').addEventListener('click', () => setPlace('back'));
+$('#plDisp').addEventListener('click', () => setPlace('disp'));
 function renderScan() {
+  $('#plBack').setAttribute('aria-pressed', String(actBar() === 1)); $('#plDisp').setAttribute('aria-pressed', String(actBar() === 2));
   const has = items().length > 0;
   $('#scanEmpty').hidden = has; $('#scanMain').hidden = !has;
   $('#kbd').hidden = S.settings.scanOnly;
@@ -1488,7 +1507,7 @@ function renderScan() {
   const tally = {short: 0, over: 0, match: 0};
   doneL.forEach(it => tally[info(it).k]++);
   $('#lhT').textContent = R_ ? 'Recount list' : 'Products';
-  $('#lhLg').innerHTML = '<span class="l-todo">' + (R_ ? 'To recount ' : 'To scan ') + todo.length + '</span>' + (hasSys() ? '<span class="l-short">Short ' + tally.short + '</span><span class="l-over">Over ' + tally.over + '</span><span class="l-match">Equal ' + tally.match + '</span>' : '<span class="l-match">Counted ' + doneL.length + '</span>');
+  $('#lhLg').innerHTML = '<span class="l-todo">' + (R_ ? 'To recount ' : 'To scan ') + todo.length + '</span>' + (todo.filter(skipped).length ? '<span class="l-skip">Skipped ' + todo.filter(skipped).length + '</span>' : '') + (hasSys() ? '<span class="l-short">Short ' + tally.short + '</span><span class="l-over">Over ' + tally.over + '</span><span class="l-match">Equal ' + tally.match + '</span>' : '<span class="l-match">Counted ' + doneL.length + '</span>');
   const rest = todo.slice(1), list = rest.concat(doneL);
   const emptyTxt = R_ ? (hasSys() ? 'No differences yet. Products whose count is different from system stock appear here automatically.' : 'Recount needs system stock. Add a Stock Qty. Pcs column to the count list.') : 'No products on the count list.';
   const pic = it => '<div class="pic">' + (imgOf(it) ? '<img alt="' + esc(nm(it)) + '" loading="lazy" src="' + esc(imgOf(it)) + '">' : '') + '</div>';
@@ -1496,7 +1515,7 @@ function renderScan() {
     const isTodo = i < rest.length, next = false, x = info(it);
     const sub = esc(it.bc) + (x.p > 1 ? ' · 1 ctn = ' + x.p + ' pcs' : '') + (isTodo && skipped(it) ? '<span class="rtag sk">Skipped</span>' : '') + (!R_ && pendRec(it) ? '<span class="rtag">Recount</span>' : !R_ && isRec(it) ? '<span class="rtag">Recounted</span>' : '') + (isTodo ? '' : '<span class="tm"><svg class="i"><use href="#i-clock"/></svg>' + hm(roundT(rnd(it))) + '</span>');
     const right = isTodo ? '' : '<b>' + x.t + ' pcs</b>' + (x.d == null ? '<span class="dtg match">✓ Counted</span>' : x.d === 0 ? '<span class="dtg match">✓ Equal</span>' : x.d < 0 ? '<span class="dtg short">▼ ' + (-x.d) + ' Short</span>' : '<span class="dtg over">▲ +' + x.d + ' Over</span>');
-    return '<li class="pi ' + (isTodo ? 'st-todo' : 'st-' + x.k) + '">' + pic(it) + '<div><div class="nm">' + (next ? '<span class="nx">NEXT</span>' : '') + esc(nm(it)) + '</div><div class="sub">' + sub + '</div></div><div class="pr">' + right + '</div></li>';
+    return '<li class="pi ' + (isTodo ? (skipped(it) ? 'st-skip' : 'st-todo') : 'st-' + x.k) + '">' + pic(it) + '<div><div class="nm">' + (next ? '<span class="nx">NEXT</span>' : '') + esc(nm(it)) + '</div><div class="sub">' + sub + '</div></div><div class="pr">' + right + '</div></li>';
   }).join('') : '<li class="pempty">' + emptyTxt + '</li>';
   $('#plMore').hidden = list.length <= PV.n;
   const demo = P.count && P.count.demo;
@@ -1533,14 +1552,14 @@ function renderReport() {
   const flt = it => { const d = diffOf(it); switch (RF) { case 'all': return true; case 'short': return d != null && d < 0; case 'over': return d != null && d > 0; case 'equal': return d === 0; case 'recd': return isRec(it) && status(it) === 'counted'; case 'recount': return pendRec(it); default: return status(it) === RF } };
   const rows = items().filter(flt);
   const head = '<thead><tr><th rowspan="2">Product</th><th class="grp" colspan="3">Count</th><th class="grp rc" colspan="3">Recount</th>' + (sys ? '<th class="n sep" rowspan="2">System</th><th class="n" rowspan="2">Diff.</th>' : '') + '<th rowspan="2">Status</th></tr>' +
-    '<tr><th class="sep">Entry 1</th><th>Entry 2</th><th class="n">Total</th><th class="sep">Entry 1</th><th>Entry 2</th><th class="n">Total</th></tr></thead>';
+    '<tr><th class="sep">Backroom</th><th>Display</th><th class="n">Total</th><th class="sep">Backroom</th><th>Display</th><th class="n">Total</th></tr></thead>';
   const ec = (l, p, lab, sep) => '<td class="' + (sep ? 'sep' : '') + '" data-l="' + lab + '">' + (own(l) ? '<span class="ev">' + esc(entryTxt(sumC(l), sumP(l), p)) + '<small>' + hm(Math.max(...l.e.map(e => e.t))) + '</small></span>' : '') + '</td>';
   $('#rTbl').innerHTML = head + '<tbody>' + (rows.length ? rows.map(it => {
     const s = status(it), r = lastR(it.bc), p = ppcOf(it), d = diffOf(it);
     const r1 = rec0(it)[0], rr = isRec(it) ? r : null, d1 = roundDone(r1), dr = roundDone(rr);
     return '<tr><td class="pn" data-l="Product"><div class="pc"><div class="pic sm">' + (imgOf(it) ? '<img alt="' + esc(nm(it)) + '" loading="lazy" src="' + esc(imgOf(it)) + '">' : '') + '</div><div><b>' + esc(nm(it)) + '</b><div class="sub">' + esc(it.bc) + '</div></div></div></td>' +
-      ec(r1 && r1.loc.D, p, 'Count · Entry 1', true) + ec(r1 && r1.loc.B, p, 'Count · Entry 2') + '<td class="n' + (d1 && !rr ? ' bt' : '') + '" data-l="Count total">' + (d1 ? roundTot(r1, p) : '') + '</td>' +
-      ec(rr && rr.loc.D, p, 'Recount · Entry 1', true) + ec(rr && rr.loc.B, p, 'Recount · Entry 2') + '<td class="n' + (dr ? ' bt' : '') + '" data-l="Recount total">' + (rr ? (dr ? roundTot(rr, p) + (rr.no > 2 ? ' <span class="sub">#' + rr.no + '</span>' : '') : '<span class="wait">waiting</span>') : '') + '</td>' +
+      ec(r1 && r1.loc.D, p, 'Count · Backroom', true) + ec(r1 && r1.loc.B, p, 'Count · Display') + '<td class="n' + (d1 && !rr ? ' bt' : '') + '" data-l="Count total">' + (d1 ? roundTot(r1, p) : '') + '</td>' +
+      ec(rr && rr.loc.D, p, 'Recount · Backroom', true) + ec(rr && rr.loc.B, p, 'Recount · Display') + '<td class="n' + (dr ? ' bt' : '') + '" data-l="Recount total">' + (rr ? (dr ? roundTot(rr, p) + (rr.no > 2 ? ' <span class="sub">#' + rr.no + '</span>' : '') : '<span class="wait">waiting</span>') : '') + '</td>' +
       (sys ? '<td class="n sep" data-l="System">' + (it.sys == null ? '' : it.sys) + '</td><td class="n ' + (d == null ? '' : d < 0 ? 'neg' : d > 0 ? 'pos' : 'zero') + '" data-l="Difference">' + (d == null ? '' : d === 0 ? '0' : signed(d)) + '</td>' : '') +
       '<td data-l="Status"><span class="pill ' + ST[s][1] + (d ? (d > 0 ? ' over' : ' diff') : '') + '">' + (d ? (d > 0 ? 'Over' : 'Short') : d === 0 ? 'Equal' : ST[s][0]) + (r && r.no > 1 ? ' #' + r.no : '') + '</span>' + (needsRec(it) ? ' <span class="pill recount">Recount</span>' : '') + '</td></tr>';
   }).join('') : '<tr><td class="emp" colspan="11">Nothing in this filter.</td></tr>') + '</tbody>';
@@ -1658,8 +1677,8 @@ function exportXlsx() {
   if (!items().length) { toast('Nothing to export yet', true); return }
   const sys = hasSys(), demo = P.count.demo;
   const H = ['No', 'BARCODES', 'BARCODE 1', 'NAME', 'Group Product', 'Pcs/Ctn',
-    'Count E1\nកេស Ctn', 'Count E1\nដុំ Pcs', 'Count E1\nTime', 'Count E2\nកេស Ctn', 'Count E2\nដុំ Pcs', 'Count E2\nTime', 'Count\ntotal pcs',
-    'Recount E1\nកេស Ctn', 'Recount E1\nដុំ Pcs', 'Recount E1\nTime', 'Recount E2\nកេស Ctn', 'Recount E2\nដុំ Pcs', 'Recount E2\nTime', 'Recount\ntotal pcs',
+    'Count Backroom\nកេស Ctn', 'Count Backroom\nដុំ Pcs', 'Count Backroom\nTime', 'Count Display\nកេស Ctn', 'Count Display\nដុំ Pcs', 'Count Display\nTime', 'Count\ntotal pcs',
+    'Recount Backroom\nកេស Ctn', 'Recount Backroom\nដុំ Pcs', 'Recount Backroom\nTime', 'Recount Display\nកេស Ctn', 'Recount Display\nដុំ Pcs', 'Recount Display\nTime', 'Recount\ntotal pcs',
     'Final pcs\nសរុប', 'Final\nctn + pcs'];
   if (sys) H.push('System stock\nស្តុកប្រព័ន្ធ', 'Difference\nខុសគ្នា');
   H.push('Count #', 'Status', 'Counter\nអ្នកឆែក');
